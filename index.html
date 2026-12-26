@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Yolkmates</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Score coffee and breakfast places out of 10 and get picks that learn what you like."><meta name="theme-color" content="#ffc629">
+<meta property="og:title" content="Yolkmates"><meta property="og:description" content="Score coffee and breakfast places out of 10 and get picks that learn what you like."><meta property="og:image" content="https://brockp949.github.io/yolkmates/icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Yolkmates"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="lib/leaflet.css?v=a783710282">
+<style>
+/* Yolkmates brand: yolk yellow field, blueberry ink, raspberry, blue and four more for the people, coffee brown in the logo. A rated place is a fried egg, an untried one a whole egg. */
+@font-face{font-family:"Lilita One";src:url(lib/lilita.woff2);font-display:swap}@font-face{font-family:Rubik;font-weight:400;src:url(lib/rubik-400.woff2);font-display:swap}@font-face{font-family:Rubik;font-weight:500;src:url(lib/rubik-500.woff2);font-display:swap}@font-face{font-family:Rubik;font-weight:700;src:url(lib/rubik-700.woff2);font-display:swap}
+/* Older phones get the light colors. */
+:root{color-scheme:light;--yolk:#ffc629;--dk:#1d2350;--bg:#fff;--ink:#1d2350;--soft:#555b85;--line:#dcdff0;--card:#fff;--a:#d0245a;--b:#2f49c8;--on:#fff;--sea:#a9dcf2;--land:#f3f1e4;--town:#fff3c4;--road:#fff;--redge:#d5d0b8;--fwy:#f59a3c;--p3:#0b7a6f;--p4:#a3500a;--p5:#7b3fb5;--p6:#4c6b12;--warm:#fff3c4;--best:#fff9e3;--seatext:#22597a}
+@supports (color:light-dark(#fff,#000)){:root{color-scheme:light dark;--yolk:#ffc629;--dk:#1d2350;--bg:light-dark(#fff,#14183a);--ink:light-dark(#1d2350,#f3f3ff);--soft:light-dark(#555b85,#b3b8e0);--line:light-dark(#dcdff0,#343b72);--card:light-dark(#fff,#1e2450);--a:light-dark(#d0245a,#ff7fa5);--b:light-dark(#2f49c8,#93a6ff);--on:light-dark(#fff,#14183a);--sea:light-dark(#a9dcf2,#0d2a4d);--land:light-dark(#f3f1e4,#1a2046);--town:light-dark(#fff3c4,#2b2f5c);--road:light-dark(#fff,#454d88);--redge:light-dark(#d5d0b8,#2a3064);--fwy:light-dark(#f59a3c,#b0713a);--p3:light-dark(#0b7a6f,#5fd3c4);--p4:light-dark(#a3500a,#ffae66);--p5:light-dark(#7b3fb5,#c9a2ff);--p6:light-dark(#4c6b12,#b6d96a);--warm:light-dark(#fff3c4,#2b2f5c);--best:light-dark(#fff9e3,#232957);--seatext:light-dark(#22597a,#8fc4e6)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}a{color:var(--b);text-underline-offset:3px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px 14px;font-weight:500;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,.leaflet-marker-icon:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+button.go{background:var(--yolk);border-color:var(--yolk);color:var(--dk);font-weight:700}
+input,textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:9px 12px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--yolk);color:var(--dk);padding:16px max(16px,env(safe-area-inset-left)) 14px}
+.top{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+h1 svg{display:block;width:clamp(230px,36vw,330px);height:auto;margin-left:-4px}.brand p{font-weight:500;margin-top:2px}
+.who{display:flex;background:var(--dk);border-radius:14px;padding:3px}
+.team{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#mates{background:none;border-color:var(--dk);color:var(--dk)}.who{flex-wrap:wrap}
+.who button{border:0;background:none;color:#fff;min-height:44px;padding:4px 16px}
+.who button[aria-pressed=true]{background:#fff;color:var(--dk);font-weight:700}
+main{max-width:1240px;margin:auto}
+#mapbox{position:relative;height:46vh;min-height:300px}
+#map{position:absolute;inset:0;background:var(--sea);font:inherit;z-index:0}
+#tap{position:absolute;inset:auto 12px 12px;z-index:2;background:var(--dk);color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#tapf{display:flex;gap:8px;flex:1 1 100%}#tap{flex-wrap:wrap}#tapf input{background:#fff;color:#1d2350;border:0}
+#fit{position:absolute;left:12px;top:12px;z-index:1;font-size:14px;padding:4px 12px}
+.lab .town{font-size:13px;color:var(--ink)}
+#tap button{background:#fff;color:#1d2350;border:0}
+.panel{padding:14px 16px 40px}
+@media(min-width:860px){main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#mapbox{height:calc(100vh - 24px);position:sticky;top:12px;margin:12px 0 12px 12px;border-radius:20px;overflow:hidden}.panel{padding:16px 24px 48px}}
+.leaflet-container{color:var(--ink)}.leaflet-bar a{background:var(--card)!important;color:var(--ink)!important;width:40px!important;height:40px!important;line-height:38px!important;border-color:var(--line)!important}
+.leaflet-control-attribution{background:var(--card)!important;color:var(--soft)!important;font-size:11px}.leaflet-control-attribution a{color:inherit}
+.leaflet-marker-icon.pin{display:grid;place-items:center;background:none;border:0;cursor:pointer}
+.pin svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:none}
+.pin b{position:relative;z-index:201;color:#1d2350;font:400 15px/1 "Lilita One",sans-serif}
+.pin.hot{z-index:9999!important}.pin.hot svg{transform:scale(1.35)}.pin svg{transition:transform .15s}
+.lab{white-space:nowrap;color:var(--soft);font:500 12px/1 Rubik,sans-serif;pointer-events:none!important}
+.lab span{display:inline-block;transform:translate(-50%,-50%);paint-order:stroke;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land)}
+.lab .v{transform:translate(-50%,-50%) rotate(-90deg)}.lab .sea{text-shadow:none;font-size:14px;color:var(--seatext)}
+.leaflet-tooltip{background:#1d2350;color:#fff;border:0;font:500 14px Rubik,sans-serif;box-shadow:none}.leaflet-tooltip::before{display:none}
+</style>
+<header><div class="top"><div class="brand"><h1 aria-label="Yolkmates"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568 120" aria-hidden="true"><path d="M50 14C66 6 84 10 97 20s25 12 28 30-7 28-14 41-22 21-39 19-31 7-46-1S5 87 7 69s-1-25 8-37 21-10 35-18Z" fill="#fff" stroke="#1d2350" stroke-width="5" stroke-linejoin="round"/><circle cx="47" cy="66" r="25" fill="#ffc629"/><path d="M31 60c2-7 7-11 13-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="87" cy="50" r="22" fill="#c98a4b"/><circle cx="87" cy="50" r="16.500" fill="#6b3a21"/><path d="M78 47c1-4 4-6 7-7" fill="none" stroke="#c98a4b" stroke-width="4" stroke-linecap="round"/><path d="M182.6 29.6Q183.8 26.4 194.4 26.4Q197.1 26.4 200.7 26.8Q204.3 27.2 204.1 27.7L184.9 66.2V88.6Q184.9 90.2 179.9 90.8Q177.3 91.2 174.8 91.2Q172.3 91.2 169.8 90.9Q164.8 90.3 164.8 88.6V66.7L145 27.9Q144.6 27.3 148.8 26.8Q152.9 26.3 155.8 26.3Q167.1 26.3 168.2 29.6L174.9 48.4ZM210.7 85.6Q205 79.2 205 68Q205 56.8 210.7 50.4Q216.5 44.1 226.2 44.1Q236 44.1 241.7 50.4Q247.4 56.8 247.4 68Q247.4 79.2 241.7 85.6Q236 91.9 226.2 91.9Q216.5 91.9 210.7 85.6ZM226.3 59.4Q221.1 59.4 221.1 67.9Q221.1 76.4 226.3 76.4Q231.5 76.4 231.5 67.9Q231.5 59.4 226.3 59.4ZM270.7 90.3Q270.7 91.1 261.3 91.1Q253.9 91 253.9 90.4V27.7Q253.9 26.3 262.8 26.3Q270.7 26.6 270.7 27.2ZM278.9 27.3Q278.9 25.9 287.3 25.9Q295.1 26.1 295.1 27.1V62.4L304.2 45.6Q304.9 44.2 312.1 44.2Q319.2 44.2 321.3 45.1L309.3 64.6L323.1 90.4Q323.3 90.8 319.6 91Q316 91.3 313.6 91.3Q304.8 91.3 304.1 90.4L295 70V90.4Q295 91.6 287 91.6Q278.9 91.6 278.9 90.4ZM369.5 90.5Q369.5 91.2 361.6 91.2Q353.7 91.2 353.7 90.4V63.6Q353.7 59 350.7 59Q349.1 59 346.6 61V90.4Q346.6 91.4 338.7 91.4Q330.8 91.4 330.8 90.4V60.3H328.5Q325.5 60.3 325.5 53.9Q325.5 51.1 326.6 48.1Q328.1 44.1 331.4 44.1Q334.7 44.1 337.8 45.8Q340.9 47.6 341.5 49.1Q347.2 44.1 354.1 44.1Q361.1 44.1 365.3 48.4Q370.3 44.1 377.3 44.1Q392.5 44.1 392.5 62.6V90.5Q392.5 91.2 384.6 91.2Q376.7 91.2 376.7 90.4V63.6Q376.7 59 373.7 59Q372 59 369.5 61ZM406.1 57.6Q403.5 53 403.5 50.1Q403.5 47.2 405.1 46.4Q410.3 44.1 419.5 44.1Q428.6 44.1 432.4 48.4Q436.2 52.6 436.2 61V75.5H439.3Q440.9 75.5 441.7 77.4Q442.6 79.2 442.6 82.4Q442.6 85.7 441 88.8Q439.4 91.9 436.6 91.9Q431.7 91.9 428.6 89.3Q427.2 88.1 426.5 86.6Q422.3 91.9 413.4 91.9Q406.6 91.9 402 87.1Q397.4 82.4 397.4 75.8Q397.4 60.8 415.4 60.8H420.4V59.9Q420.4 57.5 419.7 56.8Q418.9 56.1 416 56.1Q412.5 56.1 406.1 57.6ZM413.4 74.5Q413.4 76.6 414.5 77.6Q415.7 78.7 417.4 78.7Q419.1 78.7 420.4 77.3V70.2H417.9Q413.4 70.2 413.4 74.5ZM469 90.4Q469 91.6 461.3 91.6Q452.1 91.2 452.1 90.4V57.8H447.4Q445.6 57.8 445.6 51.4Q445.6 49.8 445.9 47.4Q446.2 45 447.2 45H452.1V36.9Q452.1 35.1 459.9 35.1Q467.6 35.1 467.6 36.5V42.4L467.7 45H475.5Q477.1 45 477.1 51.4Q477.1 57.9 475.5 57.9H469ZM516.5 88.5Q510.7 91.9 501.6 91.9Q492.5 91.9 486.2 85.7Q480 79.5 480 68.5Q480 57.5 486 50.8Q492 44.1 501.2 44.1Q510.4 44.1 515.4 48.8Q520.4 53.5 520.4 60.2Q520.4 75.1 503.3 75.1H497Q497 77.8 498.5 78.9Q500 80 503 80Q509.4 80 515.2 77Q515.3 76.9 516 78.3Q518.2 82.3 518.2 85Q518.2 87.7 516.5 88.5ZM505 61.9Q505 58.1 501.2 58.1Q499.5 58.1 498.2 59.1Q497 60.2 497 62.2V65.1H501.9Q505 65.1 505 61.9ZM528.4 74.4Q535.8 78.9 540.1 78.9Q542.9 78.9 542.9 77Q542.9 75.6 538.1 73.4Q526.6 68.7 526.6 58.1Q526.6 51.3 531.6 47.7Q536.5 44.1 543.5 44.1Q550.4 44.1 555.3 45.6Q560.1 47 560.1 49.4Q560.1 51.4 558.1 54.8Q556.1 58.1 555.4 58.3Q551.4 56.1 546.8 56.1Q544.4 56.1 544.4 57.9Q544.4 59 545.3 59.8Q546.3 60.5 548.9 61.7Q551.4 62.8 553.1 63.8Q554.8 64.7 557 66.3Q561.4 69.8 561.4 75.5Q561.4 82.8 556.5 87.4Q551.6 91.9 541.8 91.9Q535.3 91.9 529.9 89.7Q524.6 87.5 524.6 83.6Q524.6 81.1 525.8 78.2Q527.1 75.4 528.4 74.4Z" fill="#1d2350"/></svg></h1><p>Rate coffee and breakfast together.</p></div>
+<div class="team"><div class="who" role="group" aria-label="Who is rating" hidden></div><button id="mates">Add a yolkmate</button></div></div></header>
+<main><div id="mapbox"><div id="map" aria-label="Map of coffee and breakfast places"></div><div id="tap" hidden><span>Tap the map where the place is</span><button id="tapx">Cancel</button><form id="tapf"><input id="city" placeholder="Jump to a city" aria-label="Jump to a city" autocomplete="off"><button>Go</button></form></div><button id="fit">All our places</button></div>
+<style>
+.find{display:flex;gap:8px}.find button{flex:none}.find input{flex:1}
+.tabs{display:flex;gap:4px;margin:14px 0 6px;border-bottom:2px solid var(--line)}
+.tabs button{border:0;border-radius:0;background:none;padding:6px 10px;margin-bottom:-2px;border-bottom:4px solid transparent;color:var(--soft);flex:1}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--yolk);font-weight:700}
+.lead{color:var(--soft);margin:10px 0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{padding:4px 10px;font-size:14px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px 0;font-weight:400}
+.row h3{font-size:21px}.row .egg{position:relative;width:64px;height:64px;display:grid;place-items:center;grid-row:span 2}
+.row .egg svg{position:absolute;inset:0}.row .egg .num{position:relative;font-size:19px;color:#1d2350}
+.row small,.meta{font-size:14px;color:var(--soft)}
+.duo{display:grid;gap:4px;margin-top:6px}
+.bar{display:grid;grid-template-columns:54px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i::after{content:"";display:block;height:100%;width:var(--w);border-radius:5px;background:var(--c)}
+.bar b{text-align:right}.A{--c:var(--a)}.B{--c:var(--b)}.C{--c:var(--p3)}.D{--c:var(--p4)}.E{--c:var(--p5)}.F{--c:var(--p6)}.G{--c:var(--yolk)}
+h2{font-size:26px;margin:22px 0 4px}
+.best{padding-bottom:18px}.best+.best{border-top:4px solid var(--yolk)}.best h2{color:var(--c);font-size:30px}.best>h3{font-size:22px;margin-top:22px}.best .lead{margin:4px 0}.picks{margin-top:20px}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.pod button{display:grid;justify-items:center;align-content:start;gap:8px;padding:12px 4px;border-color:var(--c);font-size:15px;line-height:1.25}.pod b{font-weight:500;overflow-wrap:break-word;max-width:100%}
+.pod .egg{position:relative;width:72px;height:72px;display:grid;place-items:center}.pod svg{position:absolute;inset:0}.pod .num{position:relative;font-size:22px;color:#1d2350}
+.qz{background:var(--warm);border-radius:14px;padding:14px;margin:10px 0;display:grid;gap:10px;justify-items:start}.qz .chips{margin:0}.hit{color:var(--c)!important;font-weight:500}
+.hello{text-align:center;padding:18px 0;display:grid;justify-items:center;gap:10px}.hello svg{width:96px}.hello h2{margin:0}.hello .chips{justify-content:center}
+#nosave{background:var(--a);color:var(--on);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:500}
+.where{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0 12px}
+.ask{font:500 15px/1.3 Rubik,sans-serif;margin:14px 0 0}.ask+.chips{margin-top:6px}
+.chips .pp[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on)}
+.pick{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}.pick .row{border:0;padding:8px 0}.pick .chips{margin:4px 0 0}
+.pick:has(.tag)>.tag{font-weight:700}.pick:nth-of-type(1){border-color:var(--yolk);background:var(--best)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:4px 6px;font-size:14px;font-weight:500}
+.guess{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;background:var(--warm);border-radius:14px;padding:10px 14px}.guess .egg{position:relative;width:64px;height:64px;display:grid;place-items:center}.guess svg{position:absolute;inset:0}.guess .num{position:relative;font-size:19px;color:#1d2350}
+.tgs{display:flex;flex-wrap:wrap;gap:8px}.tg{border:2px solid var(--c);border-radius:12px;padding:6px 12px;font-weight:500;line-height:1.25}.tg small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+.dot::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}
+.or{text-align:center;color:var(--soft);padding:4px 0}
+.empty{padding:22px 0;color:var(--soft)}
+.taste{display:grid;gap:18px;margin-top:14px}.taste h3{font-size:20px;margin-bottom:4px}
+.facts{display:grid;gap:0;margin-top:18px}.facts p{padding:12px 0;border-top:1px solid var(--line)}
+#tip{background:var(--warm);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:grid;gap:8px;justify-items:start}
+footer{color:var(--soft);font-size:13px;margin-top:12px}
+</style>
+<section class="panel">
+<div id="tip" hidden><p><b>Keep Yolkmates on your iPhone.</b> Tap Share, then Add to Home Screen. Start there, because Safari can clear scores after a week away.</p><button id="tipx">Got it</button></div>
+<p id="nosave" hidden>This browser isn't saving your scores. Copy them before you close this page.</p>
+<div class="find"><input id="q" type="search" placeholder="Search or add a place" aria-label="Search or add a place" autocomplete="off"><button id="add" class="go">Add</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="t-rank" data-tab="rank">Ranking</button><button role="tab" id="t-top" data-tab="top">Top 3</button><button role="tab" id="t-next" data-tab="next">Next up</button><button role="tab" id="t-taste" data-tab="taste">Taste</button></div>
+<div id="out" aria-live="polite"></div>
+<div class="chips" style="margin-top:26px"><button id="rename">Add my name</button><button id="bkup">Copy my scores</button><button id="rest">Bring back scores</button><button id="wipe">Erase everything</button></div><footer>Yolkmates is a free trial. Your names, scores and location stay in this browser. It may clear them, so copy your scores now and then. Check opening hours before you go.</footer>
+</section></main>
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:92vh;border-radius:22px;overflow:auto}
+dialog::backdrop{background:#0b0e2999}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;border-radius:22px 22px 0 0}}
+.dh{background:var(--yolk);color:#1d2350;padding:18px 18px 14px;display:flex;gap:12px;justify-content:space-between;align-items:start}
+.dh h2{margin:0;font-size:28px}.dh a{color:inherit}.dh button{flex:none;background:#fff;color:#1d2350;border:0}
+.db{padding:16px 18px 22px;display:grid;gap:14px}
+.seg{border:0;padding:0;margin:0}.seg legend{font-weight:700;padding:0 0 6px}
+.seg div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg .find{display:flex}.seg div.wrap{display:flex;flex-wrap:wrap}.seg .wrap button{padding:4px 12px;font-size:15px}.seg .wide{width:100%}.seg legend small{font-weight:400;color:var(--soft)}.seg .meta{padding-top:6px}form{margin:0;display:grid;gap:8px}
+.seg button{padding:6px 4px}.seg button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on);font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:8px}.act .go{flex:1 1 160px}
+.pt{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.pt button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on);font-weight:700}
+.tot{display:flex;align-items:baseline;gap:10px}.tot .num{font-size:40px}
+label{display:grid;gap:5px;font-weight:500}
+.quiz{display:grid;gap:8px}.quiz button{text-align:left;min-height:52px}.quiz button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on);font-weight:700}.dh h2:focus{outline:0}
+.old h3{font-size:20px;margin-bottom:4px}.old>div{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.old button{flex:none}
+.quote{border-top:1px solid var(--line);padding-top:10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2350;color:#fff;border:2px solid #fff;border-radius:14px;padding:10px 16px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100% - 32px)}
+#toast button{background:#ffc629;color:#1d2350;border:0}
+</style>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="lib/leaflet.js?v=dc71f8a688"></script>
+<script src="geo.js?v=066255cf94"></script><script src="places.js?v=cc205c5225"></script><script src="store.js?v=ca564b1340"></script><script src="local.js?v=6b0200449d"></script><script src="brain.js?v=14b545a066"></script><script src="web.js?v=0926cf7326"></script><script src="app.js?v=73a373243b"></script>
+</body></html>
